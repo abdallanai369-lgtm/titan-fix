@@ -146,6 +146,8 @@
   let db = null;
   let route = 'today';
   let filters = { status: 'all', q: '' };
+  const wideMq = window.matchMedia('(min-width: 900px)');
+  function isWide() { return wideMq.matches; }
   let lastIntake = null;
 
   function save() {
@@ -523,6 +525,75 @@
       '</article>';
   }
 
+  /* ------------------------------ جداول الديسكتوب ------------------------------ */
+
+  function devTable(list) {
+    return '<div class="tbl-wrap"><table class="tbl">' +
+      '<thead><tr><th>الإيصال</th><th>العميل</th><th>الجهاز</th><th>العطل</th><th>تقديري</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>' +
+      list.map(d => {
+        const isReady = d.status === 'ready';
+        const wa = waNumber(d.phone);
+        const opts = STATUSES.map(s =>
+          '<option value="' + s.k + '"' + (d.status === s.k ? ' selected' : '') + '>' + s.label + '</option>').join('');
+        return '<tr class="' + (isReady ? 'is-ready' : '') + '">' +
+          '<td class="num cell-no">' + esc(d.receipt) + '</td>' +
+          '<td><div class="cell-nm">' + esc(d.name) + '</div><div class="cell-sub num">' + esc(fmtPhone(d.phone)) + '</div></td>' +
+          '<td><div class="cell-nm bidi">' + esc(d.model || d.type) + '</div><div class="cell-sub">' + esc(d.type) + '</div></td>' +
+          '<td class="cell-fault">' + esc(d.fault) + '</td>' +
+          '<td class="num">' + money(d.estimate) + '</td>' +
+          '<td><select class="tbl-select" data-status-for="' + d.id + '" aria-label="حالة ' + esc(d.receipt) + '">' + opts + '</select></td>' +
+          '<td><div class="tbl-acts">' +
+            (isReady && wa
+              ? '<a class="btn btn-wa btn-sm" data-wa="' + d.id + '" href="' + esc(waLink(d)) + '" target="_blank" rel="noopener">' + icon('wa') + ' واتساب</a>'
+              : '') +
+            (d.status !== 'delivered'
+              ? '<button class="btn btn-sm" data-receipt="' + d.id + '" type="button" title="طباعة الإيصال">' + icon('print') + '</button>'
+              : '') +
+            '<button class="btn btn-sm btn-ghost" data-dev-open="' + d.id + '" type="button">تفاصيل</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function invTable(parts) {
+    return '<div class="tbl-wrap"><table class="tbl">' +
+      '<thead><tr><th>الصنف</th><th>الكود</th><th>الكمية</th><th>أقل حد</th><th>السعر</th><th>إجراءات</th></tr></thead><tbody>' +
+      parts.map(p => {
+        const isLow = Number(p.qty) <= Number(p.min);
+        return '<tr class="' + (isLow ? 'is-low' : '') + '">' +
+          '<td><div class="cell-nm">' + esc(p.name) + (isLow ? ' <span class="tag danger">تحت الحد</span>' : '') + '</div></td>' +
+          '<td class="num cell-sub">' + esc(p.code || '—') + '</td>' +
+          '<td><div class="qty-ctrl sm">' +
+            '<button class="qbtn" data-part-dec="' + p.id + '" type="button" aria-label="أنقص">' + icon('minus') + '</button>' +
+            '<span class="q num">' + num(p.qty) + '</span>' +
+            '<button class="qbtn" data-part-inc="' + p.id + '" type="button" aria-label="زوّد">' + icon('plus') + '</button>' +
+          '</div></td>' +
+          '<td class="num">' + num(p.min) + '</td>' +
+          '<td class="num">' + money(p.price) + '</td>' +
+          '<td><div class="tbl-acts"><button class="btn btn-sm btn-ghost" data-part-edit="' + p.id + '" type="button">' + icon('edit') + ' تعديل</button></div></td>' +
+        '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function invTableInvoices(list) {
+    return '<div class="tbl-wrap"><table class="tbl">' +
+      '<thead><tr><th>الفاتورة</th><th>العميل</th><th>الأصناف</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody>' +
+      list.map(i => {
+        const items = (i.items || []).map(it => '<span class="bidi">' + esc(it.desc) + ' ×' + num(it.qty) + '</span>').join(' + ');
+        return '<tr>' +
+          '<td class="num cell-no">' + esc(i.no) + '</td>' +
+          '<td class="cell-nm">' + esc(i.customer) + '</td>' +
+          '<td class="cell-sub">' + items + '</td>' +
+          '<td class="num cell-total">' + money(i.total) + '</td>' +
+          '<td>' + (i.paidAt ? '<span class="tag ok">مدفوعة</span>' : '<span class="tag danger">غير مدفوعة</span>') + '</td>' +
+          '<td class="cell-sub">' + esc(dateAr(i.paidAt || i.createdAt)) + '</td>' +
+          '<td><div class="tbl-acts">' +
+            (i.paidAt ? '' : '<button class="btn btn-sm" data-inv-pay="' + i.id + '" type="button">' + icon('check') + ' تحصيل</button>') +
+          '</div></td>' +
+        '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
   function viewDevices() {
     const counts = { all: db.devices.length };
     STATUSES.forEach(s => { counts[s.k] = db.devices.filter(d => d.status === s.k).length; });
@@ -561,7 +632,9 @@
       '</div>' +
 
       (list.length
-        ? '<div class="dev-list">' + list.map(devCard).join('') + '</div>'
+        ? (isWide()
+            ? devTable(list)
+            : '<div class="dev-list">' + list.map(devCard).join('') + '</div>')
         : '<div class="card empty">' + icon('search') + '<div class="t">مفيش نتائج</div></div>');
   }
 
@@ -718,7 +791,7 @@
 
       '<div class="section-title"><h2>الأصناف</h2></div>' +
 
-      '<div class="inv-list">' +
+      (isWide() ? invTable(parts) : '<div class="inv-list">' +
         parts.map(p => {
           const isLow = Number(p.qty) <= Number(p.min);
           return '<div class="inv-row' + (isLow ? ' low' : '') + '">' +
@@ -739,7 +812,7 @@
             '</div>' +
           '</div>';
         }).join('') +
-      '</div>';
+      '</div>');
   }
 
   /* ------------------------------ شاشة: الفواتير ------------------------------ */
@@ -766,7 +839,9 @@
       '<div class="section-title"><h2>كل الفواتير</h2></div>' +
 
       (list.length
-        ? '<div class="inv-list">' + list.map(invCard).join('') + '</div>'
+        ? (isWide()
+            ? invTableInvoices(list)
+            : '<div class="inv-list">' + list.map(invCard).join('') + '</div>')
         : '<div class="card empty">' + icon('receipt') + '<div class="t">مفيش فواتير لسه</div></div>');
   }
 
@@ -1338,6 +1413,10 @@
 
   function init() {
     paintStaticIcons();
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+    try { wideMq.addEventListener('change', function () { render(); }); } catch (e) {}
     const saved = load();
     db = saved || seed();
     if (!saved) save();
