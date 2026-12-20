@@ -36,7 +36,7 @@
     plus:    '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
     box:     '<path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5v-7z"/><path d="M3 8.5 12 14l9-5.5M12 14v7"/>',
     receipt: '<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2v-19z"/><path d="M9.5 7h5M9.5 11h5M9.5 15h3"/>',
-    gear:    '<path d="M4 7h8M17 7h3M4 12h3M12 12h8M4 17h8M17 17h3"/><circle cx="14.5" cy="7" r="2.1"/><circle cx="9.5" cy="12" r="2.1"/><circle cx="14.5" cy="17" r="2.1"/>',
+    gear:    '<path d="M4 6.5h16M4 12h16M4 17.5h16"/><circle cx="9" cy="6.5" r="2.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="9" cy="17.5" r="2.2" fill="currentColor" stroke="none"/>',
     wa:      '<path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.6a8.4 8.4 0 1 1 15.4-4.3z"/><path d="M9 8.6c-.3.7-.2 1.6.4 2.6.8 1.3 2 2.2 3.3 2.6.9.3 1.7.2 2.2-.3l.5-.6-1.7-1-.6.6c-.7-.2-1.6-.8-2.1-1.6l.5-.6-.9-1.7-.7.2z"/>',
     search:  '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     alert:   '<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9v5M12 17.2v.1"/>',
@@ -512,6 +512,7 @@
         '</div>' +
         '<div class="dev-actions">' +
           '<select class="status-select" data-status-for="' + d.id + '" aria-label="حالة الجهاز ' + esc(d.receipt) + '">' + statusOpts + '</select>' +
+          '<div class="dev-btns">' +
           (isReady && wa
             ? '<a class="btn btn-wa btn-sm" data-wa="' + d.id + '" href="' + esc(waLink(d)) + '" target="_blank" rel="noopener">' + icon('wa') + ' واتساب: جهازك جاهز</a>'
             : '') +
@@ -519,6 +520,7 @@
             ? '<button class="btn btn-sm" data-receipt="' + d.id + '" type="button" title="طباعة إيصال الاستلام">' + icon('print') + ' إيصال</button>'
             : '') +
           '<button class="btn btn-sm btn-ghost" data-dev-open="' + d.id + '" type="button">تفاصيل</button>' +
+          '</div>' +
         '</div>' +
       '</article>';
   }
@@ -728,8 +730,10 @@
               '<div class="nm">' + esc(p.name) +
                 (isLow ? ' <span class="tag danger">تحت الحد</span>' : '') +
               '</div>' +
-              '<div class="sub">' + (p.code ? '<span class="num">' + esc(p.code) + '</span> · ' : '') +
-                'أقل حد <span class="num">' + num(p.min) + '</span> · <span style="white-space:nowrap">سعر ' + money(p.price) + ' ج.م</span></div>' +
+              '<div class="sub">' +
+                (p.code ? '<span class="num">' + esc(p.code) + '</span>' : '') +
+                '<span>أقل حد <b class="num">' + num(p.min) + '</b></span>' +
+                '<span>سعر ' + money(p.price) + ' ج.م</span></div>' +
             '</div>' +
             '<div class="qty-ctrl">' +
               '<button class="qbtn" data-part-dec="' + p.id + '" type="button" aria-label="أنقص">' + icon('minus') + '</button>' +
@@ -772,7 +776,7 @@
   }
 
   function invCard(i) {
-    const items = (i.items || []).map(it => '<span class="bidi">' + esc(it.desc) + '</span> ×' + num(it.qty)).join(' + ');
+    const items = (i.items || []).map(it => '<span class="bidi">' + esc(it.desc) + ' ×' + num(it.qty) + '</span>').join(' + ');
     return '<div class="inv-card">' +
       '<div class="top">' +
         '<div><div class="no">' + esc(i.no) + '</div><div class="nm">' + esc(i.customer) + '</div></div>' +
