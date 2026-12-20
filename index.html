@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2a47">
+<meta name="description" content="TITAN FIX — نظام إدارة محلات الموبايلات والكمبيوتر والصيانة: استلام الأجهزة، متابعة الحالة، مخزون قطع الغيار، الفواتير وحساب اليوم.">
+<title>TITAN FIX — نظام إدارة محلات الموبايلات والصيانة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e2a47'/%3E%3Cpath d='M19 9.5a4.6 4.6 0 0 0 5.4 5.4l-8.9 8.9a2.9 2.9 0 0 1-4.1-4.1L20.3 10.7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar" aria-label="التنقل الرئيسي">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5l-8.4 8.4a2.8 2.8 0 0 1-4-4L14.7 6.3z"/><path d="M17.5 3.5 21 7"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>TITAN FIX</strong>
+        <small id="side-shop">مركز صيانة</small>
+      </span>
+    </div>
+
+    <nav class="side-nav" id="side-nav"></nav>
+
+    <div class="side-foot">
+      <button class="btn btn-ghost btn-block" data-action="open-settings" type="button">
+        <span class="ico" data-ico="gear"></span> الإعدادات
+      </button>
+      <p class="side-note">نسخة ١.٠ — بيانات تجريبية</p>
+    </div>
+  </aside>
+
+  <!-- Topbar (mobile) -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5l-8.4 8.4a2.8 2.8 0 0 1-4-4L14.7 6.3z"/><path d="M17.5 3.5 21 7"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong id="top-shop">TITAN FIX</strong>
+        <small id="top-date">—</small>
+      </span>
+    </div>
+    <button class="icon-btn" data-action="open-settings" type="button" aria-label="الإعدادات">
+      <span class="ico" data-ico="gear"></span>
+    </button>
+  </header>
+
+  <main id="main" class="main">
+    <section class="screen" id="screen-today" hidden></section>
+    <section class="screen" id="screen-devices" hidden></section>
+    <section class="screen" id="screen-intake" hidden></section>
+    <section class="screen" id="screen-inventory" hidden></section>
+    <section class="screen" id="screen-invoices" hidden></section>
+  </main>
+
+  <!-- Bottom tabs (mobile) -->
+  <nav class="tabbar" id="tabbar" aria-label="التنقل"></nav>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+<div id="print-area" class="print-area" aria-hidden="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
